@@ -1,0 +1,29 @@
+services:
+  webpagedb:
+    image: mariadb:lts
+    container_name: webpagedb-server
+    ports:
+      - "53300:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: always
+    volumes:
+      - volume-db-webpage:/var/lib/mysql
+    networks:
+      - network_webpage
+volumes:
+  volume-db-webpage:
+networks:
+  network_webpage:
+    name: network_webpage
+    driver: bridge
